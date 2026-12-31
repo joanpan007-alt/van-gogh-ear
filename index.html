@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>梵谷耳朵修復室</title>
+<meta name="claude:search" content="扮演畫作修復師，用擬真油畫筆在梵谷自畫像上畫回耳朵。共三關，有放大鏡畫細節，筆觸越像梵谷評級越高。">
+<style>
+:root{--ink:#f3e6c4;--gold:#d9a84a;--wood:#4a2d17}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font-family:"Noto Serif TC",Georgia,serif;background:radial-gradient(ellipse at 50% 0,#5a4326 0,#241a10 55%,#120d08 100%) fixed;text-align:center}
+main{max-width:1280px;margin:0 auto;padding:8px 12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+h1{font-size:20px;margin:0;color:var(--gold);letter-spacing:2px}
+#info{margin:2px 0;font-size:13px;opacity:.9}
+#dots button{width:28px;height:28px;padding:0;margin:2px;border-radius:50%;font-size:13px}
+#hud{min-width:150px;text-align:right}
+#rank{font:italic 900 52px/1 Georgia,serif;height:54px;text-shadow:3px 3px 0 #000,0 0 18px currentColor}
+#rank.slam{animation:slam .35s ease-out}
+@keyframes slam{from{transform:scale(2.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+#bar{height:7px;background:#0008;border:1px solid #fff4;transform:skewX(-20deg)}
+#fill{height:100%;width:0;background:currentColor}
+#word{font-size:13px;height:18px}
+#say{font-size:12px;height:17px;color:#fff}
+#studio{display:grid;grid-template-columns:272px minmax(0,1fr) 108px;grid-template-areas:"t w r";gap:12px;margin-top:6px;align-items:start}
+#wrap{grid-area:w;justify-self:center;position:relative;width:fit-content;max-width:100%;padding:10px;background:linear-gradient(135deg,#a8782f,#e2bd6a 20%,#7a5220 50%,#d2a752 80%,#6e4819);box-shadow:0 12px 30px #000b;border-radius:3px}
+#view{display:block;max-width:100%;max-height:max(420px,calc(100vh - 150px));touch-action:none;cursor:crosshair}
+#rack{grid-area:r;display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 4px;background:linear-gradient(90deg,#2e1c0e,var(--wood));border-radius:12px;font-size:12px}
+#rack button{padding:0;margin:0;border:0;background:none;line-height:0;transition:transform .2s}
+#rack button:hover{transform:translateX(-6px) rotate(-8deg)}
+#rack button.on{transform:translateX(-18px) rotate(-12deg);filter:drop-shadow(0 0 8px #fc6)}
+#rack text{fill:#fff;font:900 21px Georgia,serif;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:3px}
+#loupe{position:absolute;border-radius:50%;border:8px solid #b98d3c;box-shadow:0 0 0 2px #3a2508,0 14px 30px #000c;touch-action:none;cursor:crosshair;animation:pull .3s ease-out;z-index:2}
+#grip{position:absolute;width:104px;height:26px;border-radius:5px 13px 13px 5px;background:linear-gradient(90deg,#e2bd6a 0 18px,#0000 18px),linear-gradient(#a4703c,#6b3f1d 45%,#3b220d);border:1px solid #2a180a;box-shadow:0 8px 14px #0009;transform-origin:0 50%;transform:rotate(45deg);cursor:move;touch-action:none;z-index:1;color:#ffe2a0;font-size:16px;line-height:24px;text-align:right;padding-right:10px;user-select:none}
+#grip::after{content:"";position:absolute;right:12px;top:6px;width:30px;height:12px;background:repeating-linear-gradient(90deg,#ffe2a066 0 2px,#0000 2px 7px)}
+@keyframes pull{from{transform:translateX(60%) scale(.3);opacity:0}}
+#tray{grid-area:t;display:flex;flex-direction:column;gap:8px;padding:8px;border-radius:16px;background:linear-gradient(160deg,#b98850,#8a5c2e);color:#241505;box-shadow:0 6px 16px #000a}
+#tray section{display:flex;flex-direction:column;gap:6px;min-width:0;padding:7px;border-radius:12px;background:#0000001f;box-shadow:inset 0 1px 4px #0005}
+#tray h2{margin:0;font-size:13px;letter-spacing:4px;color:#fff1cf}
+.grid2{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:6px}
+#tools.grid2{grid-template-columns:repeat(4,1fr)}
+#tray button{margin:0;min-width:0;padding:5px 4px}
+#tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+#tools svg{width:28px;height:28px}
+#brushes label{display:flex;align-items:center;gap:6px;font-size:13px}
+#size{flex:1;min-width:0}
+#board{display:block;width:100%;max-width:340px;margin:auto;touch-action:none;cursor:pointer}
+#cur{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #fff}
+.hint{margin:0;font-size:11px;color:#fff1cf}
+.row{display:flex;gap:6px}.row button{flex:1}
+#done{background:#8c2f1b;color:#ffe9b8}
+@media (max-width:860px){#studio{grid-template-columns:minmax(0,1fr) 76px;grid-template-areas:"w r" "t t";gap:8px}#view{max-height:none}#rack svg{width:58px;height:58px}#tray{width:100%;max-width:520px;margin:auto}#grip{width:80px}}
+button{font:inherit;font-weight:700;border:1px solid #0005;border-radius:8px;padding:6px 10px;margin:2px;background:#f0dfb8;color:#2b1c05;cursor:pointer}
+button.on{background:#2b1c05;color:#ffe2a0}
+#card{position:fixed;right:128px;top:110px;width:140px;background:#f5ecd6;color:#222;padding:6px;box-shadow:0 8px 20px #000c;transform:rotate(-2deg);font-size:11px;z-index:5;cursor:pointer}
+#card canvas{width:100%;display:block}
+#result{position:fixed;inset:0;background:#0f0a06f7;display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
+#result>div{max-width:420px;width:100%;max-height:100%;overflow:auto}
+#mine,#orig{width:47%;margin:1%;border:3px solid var(--gold)}
+#cmp{position:relative;border:3px solid var(--gold);width:fit-content;max-width:100%;margin:auto}
+#cmp canvas{display:block;max-width:100%}
+#cmpOrig{max-height:52vh}
+#cmpMine,#cmpMarks{position:absolute;inset:0;width:100%;height:100%}
+#bar2{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 6px #000}
+#split{width:100%}
+.cap{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+#seen{font-size:14px}#seenSay{font-size:17px;font-weight:900;color:var(--gold)}
+#vg{display:flex;align-items:center;gap:14px;justify-content:center;animation:jump .5s cubic-bezier(.2,1.6,.4,1)}
+#face{position:relative;flex:none}
+#vg canvas{width:120px;height:120px;margin:0;border-radius:50%;border:4px solid var(--gold);display:block}
+#say2{position:relative;background:#fff8e6;color:#201305;border-radius:16px;padding:12px 16px;font-size:20px;font-weight:900;text-align:left}
+#say2::before{content:"";position:absolute;left:-11px;top:50%;margin-top:-9px;border:9px solid transparent;border-left:0;border-right:12px solid #fff8e6}
+#vein{position:absolute;width:44px;top:-8px;right:-10px;display:none;animation:throb .45s infinite alternate}
+.mad #vein{display:block}
+.mad canvas{border-color:#e0201a!important;filter:sepia(.4) saturate(2.2) hue-rotate(-20deg);animation:shake .12s 12}
+@keyframes jump{from{transform:translateY(80px) scale(.3);opacity:0}}
+@keyframes throb{to{transform:scale(1.35)}}
+@keyframes shake{50%{transform:translateX(6px) rotate(3deg)}}
+#big{font:italic 900 70px/1 Georgia,serif;color:var(--gold)}
+#ring{position:fixed;border:1px solid #fff;box-shadow:0 0 0 1px #000a;border-radius:50%;pointer-events:none;z-index:4}
+#sizen{width:2ch;font-size:12px}
+[hidden]{display:none!important}
+/* 寫實風格 */
+body{background:radial-gradient(ellipse 70% 55% at 50% 22%,#ffe2ad33,#0000 70%),linear-gradient(#0000 0,#0009),var(--walnut) #1a1008;background-attachment:fixed}
+h1{text-shadow:0 1px 0 #fff3,0 2px 4px #000}
+#wrap{border:28px solid transparent;border-image:var(--gilt) 60 / 28px round;border-radius:0;background:#cbb894;background-clip:padding-box;padding:10px;box-shadow:0 26px 50px #000d,0 4px 12px #000}
+#view{max-height:max(400px,calc(100vh - 210px));box-shadow:0 0 0 1px #0008,0 2px 8px #0009}
+#tray{background:var(--oak);border:1px solid #1c0f05;border-radius:10px;box-shadow:inset 0 1px 0 #ffffff40,inset 0 -3px 6px #0008,0 16px 30px #000c}
+#tray section{background:linear-gradient(#0000003d,#00000026);border-radius:6px;box-shadow:inset 0 3px 8px #000a,0 1px 0 #ffffff2e}
+#tray h2{text-shadow:0 1px 2px #000}
+button{border:1px solid #4a3308;border-radius:4px;background:linear-gradient(170deg,#f7e3a6,#c99d45 45%,#a77c2b 55%,#dcb75f);color:#2a1a02;text-shadow:0 1px 0 #fff6;box-shadow:inset 0 1px 0 #fff8,0 3px 5px #000a}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 4px #0007}
+button.on{background:linear-gradient(170deg,#5a3b14,#2b1a05);color:#ffe2a0;text-shadow:none;box-shadow:inset 0 2px 6px #000c,0 0 8px #e8b65088}
+#done{background:radial-gradient(circle at 35% 25%,#c9543a,#8c2f1b 55%,#5a180c);color:#ffe9b8;text-shadow:0 1px 2px #000}
+#tools.grid2{gap:2px;padding:4px 2px 0;border-bottom:10px solid #3a220e;box-shadow:0 4px 6px #000a}
+#tools button{background:none;border:0;box-shadow:none;color:#fff1cf;text-shadow:0 1px 2px #000;padding:0 0 3px}
+#tools button.on{background:radial-gradient(ellipse at 50% 45%,#ffd98a55,#0000 68%);box-shadow:none}
+#tools svg{width:34px;height:92px;filter:drop-shadow(3px 4px 3px #000a);transition:transform .2s}
+#tools button:hover svg{transform:translateY(-4px)}
+#tools button.on svg{transform:translateY(-10px)}
+#rack{background:var(--oak);border:1px solid #1c0f05;box-shadow:inset 0 1px 0 #ffffff40,0 16px 30px #000c;text-shadow:0 1px 2px #000}
+#rack button,#rack button.on{box-shadow:none;background:none}
+#rack svg{filter:drop-shadow(4px 6px 4px #000a)}
+#loupe{border:3px solid #6e4f16;box-shadow:0 0 0 3px #f4dc94,0 0 0 8px #b88c34,0 0 0 11px #5f430f,0 0 0 12px #e9c773,0 22px 34px 8px #000a}
+#grip{height:28px;margin-left:6px;background:linear-gradient(90deg,#0000 20px,#0000 20px),linear-gradient(#fff5,#0000 30%,#0006),linear-gradient(90deg,#d9b25a 0 16px,#5f430f 16px 19px,#5a2e12 19px),#5a2e12}
+#card{background:#efe6cf;box-shadow:0 14px 26px #000c}
+#result>div{background:var(--walnut);border:1px solid #c9a353;border-radius:8px;padding:14px;box-shadow:0 0 0 4px #2a1a0a,0 24px 50px #000}
+#brushes label{color:#fff1cf}
+#size{accent-color:#d9a84a}
+#tools.grid2{gap:0}
+/* 紙片按鍵 */
+#tray button:not(#tools button),#dots button,#result button{border:0;border-radius:0;background:var(--paper) center/100% 100% no-repeat;color:#33220c;text-shadow:none;box-shadow:none;filter:drop-shadow(1px 3px 2px #000a);transform:rotate(-1.2deg);transition:transform .12s,filter .12s}
+#tray button:not(#tools button):nth-child(even),#dots button:nth-child(even),#result button:nth-of-type(even){transform:rotate(1.4deg)}
+#tray button:not(#tools button):hover,#dots button:hover,#result button:hover{transform:rotate(0) translateY(-2px);filter:drop-shadow(2px 6px 4px #000a)}
+#tray button:not(#tools button):active,#dots button:active,#result button:active{transform:translateY(2px);filter:drop-shadow(0 1px 1px #000a)}
+#tray button.on:not(#tools button),#dots button.on{background-image:var(--paper-ink);color:#ffe9bd;box-shadow:none}
+#tray .grid2 button#done#done{background-image:var(--paper-red);color:#fff3da}
+#tray .grid2:not(#tools){gap:9px;padding:3px}
+#tray .grid2:not(#tools) button{min-height:44px}
+#tray .row{gap:8px}
+#tray .row button{padding:8px 4px}
+#dots button{width:32px;height:30px;margin:2px 3px}
+#result button{padding:9px 16px;margin:4px 5px}
+#tools button{font-size:12px}
+#tools button::after{content:none}
+#tools button span{display:block;min-width:44px;padding:3px 6px 4px;background:var(--paper) center/100% 100% no-repeat;color:#33220c;text-shadow:none;filter:drop-shadow(1px 2px 1px #000a);transform:rotate(-2deg)}
+#tools button:nth-child(even) span{transform:rotate(2deg)}
+#tools button.on span{background-image:var(--paper-ink);color:#ffe9bd}
+/* 小鋼珠機台（只在鑑定畫面） */
+#studio{grid-template-columns:272px minmax(0,1fr) 108px;grid-template-areas:"t w r"}
+#say{min-width:150px;height:auto;text-align:right;font-size:13px}
+#hud{padding:6px 10px;margin-bottom:10px;border-radius:60px 60px 14px 14px;background:linear-gradient(160deg,#f1f4f6,#8d979d 25%,#e6eaec 45%,#5d676d 75%,#c5ccd0);border:2px solid #2b3034;box-shadow:inset 0 0 0 3px #b3261a,0 10px 20px #000c}
+.machine{display:grid;grid-template-columns:1fr 150px;grid-template-areas:"led pk" "reels pk" "count pk";gap:5px 8px;align-items:center}
+.lamps{height:9px;margin:3px 30px;background:radial-gradient(circle,#fff 0 1.5px,#ffd451 2.5px,#ff534000 4.5px) 0 0/16px 9px repeat-x;animation:chase .8s steps(2) infinite}
+@keyframes chase{to{background-position:16px 0}}
+.led{grid-area:led;border-radius:26px 26px 8px 8px;background:radial-gradient(#3a0d08,#0d0201);border:3px solid #d9a84a;box-shadow:inset 0 0 14px #000;height:70px;display:flex;align-items:center;justify-content:center}
+.led #big{font-size:54px;line-height:1;text-shadow:0 0 14px #ffb53a}
+.rolling .led::after{content:"？？";font:900 34px Georgia,serif;color:#ff5340;position:absolute}
+.led{position:relative}
+#pk{grid-area:pk;display:block;width:100%;border-radius:10px;border:3px solid #d9a84a;box-shadow:inset 0 0 0 2px #000}
+.count{grid-area:count;background:#140300;border-radius:4px;color:#ffb59a;font-size:12px;letter-spacing:2px}
+.count b{font:900 18px ui-monospace,monospace;color:#ff5340;text-shadow:0 0 8px #ff5340}
+#reels{grid-area:reels;display:flex;justify-content:center;align-items:center;gap:4px;color:#2b1c05;font-weight:900}
+#reels i{font:900 34px/46px Georgia,serif;font-style:normal;width:38px;border-radius:7px;color:#b3261a;background:linear-gradient(#777,#fff 30%,#fff 70%,#777);border:3px solid #d9a84a}
+#reels i.spin{filter:blur(1px)}
+#rain{position:fixed;inset:0;pointer-events:none;z-index:10}
+.rolling #vg,.rolling #big,.rolling #verdict{visibility:hidden}
+@media (max-width:860px){#studio{grid-template-columns:minmax(0,1fr) 76px;grid-template-areas:"w r" "t t"}}
+@media (prefers-reduced-motion:reduce){.lamps{animation:none}}
+/* 鑑定畫面：寬螢幕左右兩欄 */
+#result>div{max-width:440px}
+@media (min-width:720px){
+#result>div{max-width:980px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
+#mine,#orig{width:auto;height:min(110px,14vh)}
+#vg canvas{width:92px;height:92px}
+#cmpOrig{max-height:calc(100vh - 250px)}
+.colA p{margin:6px 0}.colB p{margin:6px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>梵谷耳朵修復室</h1><div id="dots"></div><p id="info"></p></div>
+  <div id="say" aria-live="polite"></div>
+</header>
+<div id="studio">
+<div id="tray">
+  <section id="brushes"><h2>畫筆</h2>
+    <div id="tools" class="grid2"></div>
+    <label>筆寬 <input id="size" type="range" min="1" max="90" value="14" title="也可以按 [ ] 鍵"><span id="sizen">14</span></label>
+  </section>
+  <section id="mixer"><h2>調色盤</h2>
+    <canvas id="board" width="560" height="386" role="img" aria-label="調色盤：點顏料蘸色，拖動混色"></canvas>
+    <div class="row"><span id="cur" title="筆上的顏色"></span><button id="pick">滴管取色</button><button id="wipe">清混色區</button></div>
+    <p class="hint">點顏料蘸色・在盤面拖動混色・點混好的地方取用</p>
+  </section>
+  <section id="acts"><h2>工作檯</h2>
+    <div class="grid2"><button id="undo">復原<br>一筆</button><button id="clear">全部<br>刮掉</button><button id="ref">參考照</button><button id="done">交件<br>鑑定</button></div>
+  </section>
+</div>
+  <div id="wrap"><canvas id="view"></canvas><canvas id="loupe" hidden></canvas><div id="grip" hidden aria-label="拖動放大鏡"></div></div>
+  <div id="rack"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1b8"/><stop offset=".3" stop-color="#c99b3f"/><stop offset=".5" stop-color="#6e4f16"/><stop offset=".7" stop-color="#e9c773"/><stop offset="1" stop-color="#5f430f"/></linearGradient><linearGradient id="hw" x1="1" y1="0" x2="0" y2="1"><stop offset=".3" stop-color="#2a1205"/><stop offset=".5" stop-color="#a8693a"/><stop offset=".7" stop-color="#3b1c0a"/></linearGradient><radialGradient id="glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#eefaff" stop-opacity=".75"/><stop offset=".45" stop-color="#6f98a3" stop-opacity=".45"/><stop offset="1" stop-color="#0d2229" stop-opacity=".85"/></radialGradient></defs></svg><span>放大鏡</span><button data-z="2" aria-label="2 倍放大鏡"><svg viewBox="0 0 100 100" width="88" height="88" aria-hidden="true"><path d="M61 61L68 68" stroke="url(#brass)" stroke-width="10"/><path d="M68 68Q74 70 90 87Q94 93 90 94Q84 98 77 89Q65 78 68 68Z" fill="url(#hw)" stroke="#1c0d04" stroke-width=".8"/><path d="M66 70l4-4" stroke="#5f430f" stroke-width="7"/><circle cx="39" cy="39" r="32" fill="url(#glass)"/><circle cx="39" cy="39" r="32" fill="none" stroke="url(#brass)" stroke-width="7"/><circle cx="39" cy="39" r="35.5" fill="none" stroke="#3a2708" stroke-width="1"/><circle cx="39" cy="39" r="28.5" fill="none" stroke="#0007" stroke-width="1.5"/><path d="M16 36Q19 17 39 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M58 50Q54 60 44 63" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><text x="39" y="47">2×</text></svg></button><button data-z="4" aria-label="4 倍放大鏡"><svg viewBox="0 0 100 100" width="78" height="78" aria-hidden="true"><path d="M61 61L68 68" stroke="url(#brass)" stroke-width="10"/><path d="M68 68Q74 70 90 87Q94 93 90 94Q84 98 77 89Q65 78 68 68Z" fill="url(#hw)" stroke="#1c0d04" stroke-width=".8"/><path d="M66 70l4-4" stroke="#5f430f" stroke-width="7"/><circle cx="39" cy="39" r="32" fill="url(#glass)"/><circle cx="39" cy="39" r="32" fill="none" stroke="url(#brass)" stroke-width="7"/><circle cx="39" cy="39" r="35.5" fill="none" stroke="#3a2708" stroke-width="1"/><circle cx="39" cy="39" r="28.5" fill="none" stroke="#0007" stroke-width="1.5"/><path d="M16 36Q19 17 39 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M58 50Q54 60 44 63" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><text x="39" y="47">4×</text></svg></button><button data-z="8" aria-label="8 倍放大鏡"><svg viewBox="0 0 100 100" width="70" height="70" aria-hidden="true"><path d="M61 61L68 68" stroke="url(#brass)" stroke-width="10"/><path d="M68 68Q74 70 90 87Q94 93 90 94Q84 98 77 89Q65 78 68 68Z" fill="url(#hw)" stroke="#1c0d04" stroke-width=".8"/><path d="M66 70l4-4" stroke="#5f430f" stroke-width="7"/><circle cx="39" cy="39" r="32" fill="url(#glass)"/><circle cx="39" cy="39" r="32" fill="none" stroke="url(#brass)" stroke-width="7"/><circle cx="39" cy="39" r="35.5" fill="none" stroke="#3a2708" stroke-width="1"/><circle cx="39" cy="39" r="28.5" fill="none" stroke="#0007" stroke-width="1.5"/><path d="M16 36Q19 17 39 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".8"/><path d="M58 50Q54 60 44 63" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".5"/><text x="39" y="47">8×</text></svg></button><span>拖握柄<br>移動鏡片</span></div>
+</div>
+<p><small>畫作：梵谷（公版），圖檔來自維基媒體。遊戲裡的「修復」是想像，真正的文物修復不會替畫家添筆。</small></p>
+</main>
+<div id="ring" hidden></div>
+<div id="card" hidden><canvas id="refc"></canvas><div id="refn"></div></div>
+<div id="result" hidden><canvas id="rain"></canvas><div>
+ <div class="colA">
+  <div id="hud">
+    <div class="lamps"></div>
+    <div class="machine">
+      <div class="led"><div id="big"></div></div>
+      <canvas id="pk" role="img" aria-label="小鋼珠盤面"></canvas>
+      <div id="reels" aria-hidden="true"><i>0</i><i>0</i><i>0</i><span>分</span></div>
+      <div class="count">出珠 <b id="balls">0000</b></div>
+    </div>
+    <div class="lamps"></div>
+  </div>
+  <div id="vg"><div id="face"><canvas id="vgc" width="240" height="240" role="img" aria-label="梵谷"></canvas>
+    <svg id="vein" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 8Q42 38 10 40M62 8Q58 38 90 40M10 62Q42 60 38 92M90 62Q58 60 62 92" fill="none" stroke="#e0201a" stroke-width="13" stroke-linecap="round"/></svg></div>
+    <p id="say2" aria-live="assertive"></p></div>
+  <p id="verdict"></p>
+  <canvas id="mine"></canvas><canvas id="orig"></canvas>
+  <p id="vs"></p>
+  <div class="btns"><button id="back">回去改畫</button><button id="again">重畫這關</button><button id="next">下一關</button></div>
+ </div>
+ <div class="colB">
+  <div id="cmp"><canvas id="cmpOrig" role="img" aria-label="原作"></canvas><canvas id="cmpMine" role="img" aria-label="你的版本"></canvas><canvas id="cmpMarks" hidden role="img" aria-label="你畫上去的部分"></canvas><i id="bar2"></i></div>
+  <input id="split" type="range" min="0" max="100" value="50" aria-label="左右拖動比對">
+  <div class="cap"><span>← 你的版本</span><button id="only">只看我畫的</button><span>原作 →</span></div>
+  <p id="seen" aria-live="polite"></p><p id="seenSay"></p><button id="retry" hidden>再辨識一次</button>
+  <p><button id="save2">下載我的畫</button> <span id="dlnote" aria-live="polite"></span></p>
+ </div>
+</div></div>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="pachinko.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
